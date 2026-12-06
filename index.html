@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Turnamen Tenis Meja Sekolah</title>
+<title>Turnamen Tenis Meja Guru Sekolah</title>
 <style>
   :root { --primary:#0f766e; --dark:#134e4a; --bg:#f1f5f9; --card:#ffffff; --danger:#dc2626; --warn:#d97706; }
   * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
   body { margin:0; background:var(--bg); color:#1e293b; }
   header { background:var(--dark); color:#fff; padding:16px 20px; text-align:center; }
   header h1 { margin:0; font-size:1.35rem; }
+  header p { margin:4px 0 0; font-size:0.9rem; color:#ccfbf1; }
   nav { display:flex; flex-wrap:wrap; gap:6px; background:var(--primary); padding:10px; justify-content:center; }
   nav button { background:rgba(255,255,255,0.15); color:#fff; border:none; padding:9px 14px; border-radius:6px; cursor:pointer; font-weight:600; }
   nav button.active, nav button:hover { background:#fff; color:var(--dark); }
@@ -37,19 +38,18 @@
   .match-card { border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc; }
   .match-player { display:flex; justify-content:space-between; align-items:center; padding:4px 0; }
   .winner { font-weight:700; color:var(--primary); }
-  .card-yellow { background:#fef08a; color:#854d0e; padding:2px 6px; border-radius:4px; font-weight:700; }
-  .card-red { background:#fecaca; color:#991b1b; padding:2px 6px; border-radius:4px; font-weight:700; }
   @media print { nav, header, .no-print { display:none !important; } section { display:none !important; } #laporan { display:block !important; box-shadow:none; } }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🏓 Sistem Pertandingan Tenis Meja Sekolah</h1>
+  <h1>🏓 Turnamen Tenis Meja Guru Sekolah</h1>
+  <p>Khusus Peserta Guru & Tenaga Pendidik</p>
 </header>
 
 <nav>
-  <button class="active" onclick="showTab('pendaftaran', this)">1. Pendaftaran</button>
+  <button class="active" onclick="showTab('pendaftaran', this)">1. Pendaftaran Guru</button>
   <button onclick="showTab('bagan', this)">2. Pengaturan Bagan</button>
   <button onclick="showTab('pertandingan', this)">3. Skor, Pelanggaran & Stopwatch</button>
   <button onclick="showTab('aturan', this)">4. Buku Aturan</button>
@@ -57,27 +57,35 @@
 </nav>
 
 <main>
-  <!-- 1. PENDAFTARAN -->
+  <!-- 1. PENDAFTARAN GURU -->
   <section id="pendaftaran" class="active">
-    <h2>Pendaftaran Peserta</h2>
+    <h2>Pendaftaran Peserta Guru</h2>
     <div class="grid-2">
       <div>
-        <label>Nama Peserta / Tim</label>
-        <input type="text" id="regNama" placeholder="Contoh: Andi Pratama">
-        <label>Kelas</label>
-        <input type="text" id="regKelas" placeholder="Contoh: XI IPA 2">
-        <label>Kategori</label>
+        <label>Nama Guru / Pasangan Ganda Guru</label>
+        <input type="text" id="regNama" placeholder="Contoh: Drs. Hendra Wijaya / Pak Hendra & Bu Rina">
+        <label>Kategori Lomba Guru</label>
         <select id="regKategori">
-          <option value="Tunggal Putra">Tunggal Putra</option>
-          <option value="Tunggal Putri">Tunggal Putri</option>
-          <option value="Ganda Campuran">Ganda Campuran</option>
+          <option value="Tunggal Putra Guru">Tunggal Putra Guru</option>
+          <option value="Tunggal Putri Guru">Tunggal Putri Guru</option>
+          <option value="Ganda Guru">Ganda Guru</option>
         </select>
-        <button class="btn" onclick="tambahPeserta()">+ Daftarkan Peserta</button>
+        <button class="btn" type="button" onclick="tambahPeserta()">+ Daftarkan Guru</button>
+
+        <div style="margin-top:18px; padding-top:14px; border-top:1px dashed #cbd5e1;">
+          <label style="font-weight:600;">Import Peserta dari CSV (2 Kolom: Nama Guru, Kategori)</label>
+          <input type="file" id="fileCsv" accept=".csv,text/csv" style="margin-bottom:6px;">
+          <small style="display:block; color:#64748b; margin-bottom:10px;">
+            Format CSV: <b>Nama Guru, Kategori</b> (contoh: <code>Drs. Hendra, Tunggal Putra Guru</code>). Baris judul/header otomatis dilewati.
+          </small>
+          <button class="btn" type="button" onclick="importCSV()">📥 Import CSV</button>
+          <button class="btn btn-danger btn-sm" type="button" onclick="hapusSemuaPeserta()" style="margin-left:6px; padding:10px 12px;">Hapus Semua</button>
+        </div>
       </div>
       <div>
-        <strong>Daftar Peserta Terdaftar (<span id="totalPeserta">0</span>)</strong>
+        <strong>Daftar Guru Terdaftar (<span id="totalPeserta">0</span>)</strong>
         <table>
-          <thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Kategori</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>No</th><th>Nama Guru</th><th>Kategori</th><th>Aksi</th></tr></thead>
           <tbody id="tabelPeserta"></tbody>
         </table>
       </div>
@@ -86,14 +94,14 @@
 
   <!-- 2. PENGATURAN BAGAN -->
   <section id="bagan">
-    <h2>Pengaturan Bagan Sistem Gugur</h2>
+    <h2>Pengaturan Bagan Sistem Gugur (Kategori Guru)</h2>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-      <select id="filterKategoriBagan" style="max-width:220px; margin:0;">
-        <option value="Tunggal Putra">Tunggal Putra</option>
-        <option value="Tunggal Putri">Tunggal Putri</option>
-        <option value="Ganda Campuran">Ganda Campuran</option>
+      <select id="filterKategoriBagan" style="max-width:240px; margin:0;">
+        <option value="Tunggal Putra Guru">Tunggal Putra Guru</option>
+        <option value="Tunggal Putri Guru">Tunggal Putri Guru</option>
+        <option value="Ganda Guru">Ganda Guru</option>
       </select>
-      <button class="btn" onclick="buatBagan()">Acak & Buat Bagan</button>
+      <button class="btn" type="button" onclick="buatBagan()">Acak & Buat Bagan</button>
     </div>
     <div id="areaBagan" class="bracket-wrap"></div>
   </section>
@@ -102,7 +110,6 @@
   <section id="pertandingan">
     <h2>Papan Skor, Pelanggaran & Stopwatch</h2>
 
-    <!-- Stopwatch -->
     <div class="timer-box">
       <div id="timerModeLabel" style="font-size:0.85rem; color:#94a3b8;">STOPWATCH PERTANDINGAN</div>
       <div class="timer-display" id="timerDisplay">00:00</div>
@@ -114,15 +121,14 @@
       </div>
     </div>
 
-    <!-- Pengaturan Pertandingan -->
     <div class="grid-2">
       <div>
-        <label>Pemain A</label>
-        <input type="text" id="namaA" value="Pemain A">
+        <label>Peserta Guru A</label>
+        <input type="text" id="namaA" value="Guru A">
       </div>
       <div>
-        <label>Pemain B</label>
-        <input type="text" id="namaB" value="Pemain B">
+        <label>Peserta Guru B</label>
+        <input type="text" id="namaB" value="Guru B">
       </div>
     </div>
     <div style="margin-bottom:10px;">
@@ -131,13 +137,12 @@
         <option value="2">Best of 3 (Menang 2 Set)</option>
         <option value="3">Best of 5 (Menang 3 Set)</option>
       </select>
-      <span style="margin-left:12px; font-weight:600;" id="infoServis">Giliran Servis: Pemain A (2x)</span>
+      <span style="margin-left:12px; font-weight:600;" id="infoServis">Giliran Servis: Guru A</span>
     </div>
 
-    <!-- Papan Skor -->
     <div class="scoreboard">
       <div class="player-box">
-        <h3 id="labelA" style="margin:0;">Pemain A</h3>
+        <h3 id="labelA" style="margin:0;">Guru A</h3>
         <div style="margin-top:6px;">Set: <span class="set-badge" id="setA">0</span></div>
         <div class="big-score" id="skorA">0</div>
         <button class="btn" onclick="tambahPoin('A', 1)">+1 Poin</button>
@@ -147,7 +152,7 @@
       <div style="font-weight:800; font-size:1.3rem;">VS</div>
 
       <div class="player-box">
-        <h3 id="labelB" style="margin:0;">Pemain B</h3>
+        <h3 id="labelB" style="margin:0;">Guru B</h3>
         <div style="margin-top:6px;">Set: <span class="set-badge" id="setB">0</span></div>
         <div class="big-score" id="skorB">0</div>
         <button class="btn" onclick="tambahPoin('B', 1)">+1 Poin</button>
@@ -155,13 +160,12 @@
       </div>
     </div>
 
-    <!-- Papan Pelanggaran -->
     <h3>Papan Pelanggaran & Kartu</h3>
     <div class="grid-2">
       <div>
         <select id="pelanggar">
-          <option value="Pemain A">Pemain A</option>
-          <option value="Pemain B">Pemain B</option>
+          <option value="Guru A">Guru A</option>
+          <option value="Guru B">Guru B</option>
         </select>
         <select id="jenisPelanggaran">
           <option value="Kartu Kuning (Peringatan)">Kartu Kuning (Peringatan Perilaku)</option>
@@ -185,32 +189,21 @@
 
   <!-- 4. BUKU ATURAN -->
   <section id="aturan">
-    <h2>Buku Aturan Pertandingan Tenis Meja (ITTF & Tata Tertib Sekolah)</h2>
+    <h2>Buku Aturan Pertandingan Tenis Meja Guru</h2>
     <ol style="line-height:1.7;">
-      <li><strong>Sistem Penilaian (Skor):</strong> Satu set dimenangkan oleh pemain yang pertama mencapai <strong>11 poin</strong>. Jika skor imbang <strong>10–10 (Deuce)</strong>, permainan dilanjutkan hingga salah satu pemain unggul <strong>selisih 2 poin</strong>.</li>
+      <li><strong>Peserta:</strong> Pertandingan diikuti oleh dewan guru dan tenaga pendidik sekolah sesuai kategori terdaftar.</li>
+      <li><strong>Sistem Penilaian (Skor):</strong> Satu set dimenangkan oleh peserta yang pertama mencapai <strong>11 poin</strong>. Jika skor imbang <strong>10–10 (Deuce)</strong>, permainan dilanjutkan hingga salah satu unggul <strong>selisih 2 poin</strong>.</li>
       <li><strong>Sistem Kemenangan Set:</strong> Babak penyisihan menggunakan <em>Best of 3</em> (menang 2 set), sedangkan semifinal dan final menggunakan <em>Best of 5</em> (menang 3 set).</li>
-      <li><strong>Aturan Servis:</strong>
-        <ul>
-          <li>Bola diletakkan di telapak tangan terbuka, dilambungkan vertikal minimal <strong>16 cm</strong> tanpa putaran, dan dipukul saat bola turun.</li>
-          <li>Perpindahan servis terjadi setiap <strong>2 poin</strong>. Saat skor 10–10 (deuce), servis berganti setiap <strong>1 poin</strong>.</li>
-          <li><strong>Let (Ulang Servis):</strong> Jika bola servis menyentuh net lalu masuk ke bidang lawan yang sah, servis diulang tanpa batas.</li>
-        </ul>
-      </li>
-      <li><strong>Time-Out & Jeda:</strong> Setiap pemain berhak atas <strong>1 kali Time-Out (1 menit)</strong> dalam satu pertandingan. Jeda antar-set maksimal 1 menit.</li>
-      <li><strong>Pelanggaran & Kartu (Bad Behaviour):</strong>
-        <ul>
-          <li><strong>Kartu Kuning:</strong> Peringatan resmi pertama (berteriak berlebihan, menendang pembatas, menunda permainan).</li>
-          <li><strong>Kartu Kuning + Merah (ke-1):</strong> Penalti <strong>1 poin</strong> diberikan kepada lawan.</li>
-          <li><strong>Kartu Kuning + Merah (ke-2):</strong> Penalti <strong>2 poin</strong> diberikan kepada lawan.</li>
-        </ul>
-      </li>
-      <li><strong>Tata Tertib Peserta Sekolah:</strong> Peserta wajib hadir 10 menit sebelum jadwal, memakai pakaian olahraga sekolah dan sepatu non-marking, serta menjunjung tinggi sportivitas.</li>
+      <li><strong>Aturan Servis:</strong> Bola dilambungkan vertikal minimal <strong>16 cm</strong> dari telapak tangan terbuka tanpa putaran. Servis berganti setiap <strong>2 poin</strong> (setiap <strong>1 poin</strong> saat 10–10).</li>
+      <li><strong>Time-Out & Jeda:</strong> Setiap peserta/tim berhak atas <strong>1 kali Time-Out (1 menit)</strong> per pertandingan dan jeda antar-set maksimal 1 menit.</li>
+      <li><strong>Pelanggaran & Kartu:</strong> Kartu kuning sebagai peringatan pertama, kartu kuning + merah ke-1 memberi <strong>1 poin</strong> untuk lawan, dan kartu kuning + merah ke-2 memberi <strong>2 poin</strong> untuk lawan.</li>
+      <li><strong>Sportivitas & Perlengkapan:</strong> Peserta hadir 10 menit sebelum jadwal, memakai pakaian olahraga/sopan yang nyaman bergerak serta sepatu yang aman untuk lantai lapangan, dan mengutamakan kebersamaan serta sportivitas.</li>
     </ol>
   </section>
 
   <!-- 5. LAPORAN PERTANDINGAN -->
   <section id="laporan">
-    <h2>Laporan Hasil Pertandingan</h2>
+    <h2>Laporan Hasil Pertandingan Guru</h2>
     <div class="no-print" style="margin-bottom:12px; display:flex; gap:10px;">
       <button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
       <button class="btn btn-danger" onclick="hapusSemuaLaporan()">Hapus Semua Laporan</button>
@@ -219,7 +212,7 @@
       <thead>
         <tr>
           <th>Waktu</th>
-          <th>Pertandingan</th>
+          <th>Pertandingan Guru</th>
           <th>Skor Set</th>
           <th>Rincian Poin</th>
           <th>Durasi</th>
@@ -233,7 +226,6 @@
 </main>
 
 <script>
-  // Navigasi Tab
   function showTab(id, btn) {
     document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -241,54 +233,141 @@
     btn.classList.add('active');
   }
 
-  // Data LocalStorage
-  let peserta = JSON.parse(localStorage.getItem('tm_peserta') || '[]');
-  let laporan = JSON.parse(localStorage.getItem('tm_laporan') || '[]');
-  let baganData = JSON.parse(localStorage.getItem('tm_bagan') || '[]');
+  let peserta = JSON.parse(localStorage.getItem('tm_guru_v2_peserta') || '[]');
+  let laporan = JSON.parse(localStorage.getItem('tm_guru_v2_laporan') || '[]');
+  let baganData = JSON.parse(localStorage.getItem('tm_guru_v2_bagan') || '[]');
 
-  // 1. Pendaftaran
   function renderPeserta() {
     document.getElementById('totalPeserta').textContent = peserta.length;
-    const tbody = document.getElementById('tabelPeserta');
-    tbody.innerHTML = peserta.map((p, i) => `
+    document.getElementById('tabelPeserta').innerHTML = peserta.map((p, i) => `
       <tr>
-        <td>${i+1}</td>
-        <td>${p.nama}</td>
-        <td>${p.kelas}</td>
-        <td>${p.kategori}</td>
+        <td>${i+1}</td><td>${p.nama}</td><td>${p.kategori}</td>
         <td><button class="btn btn-danger btn-sm" onclick="hapusPeserta(${i})">Hapus</button></td>
       </tr>
     `).join('');
   }
   function tambahPeserta() {
     const nama = document.getElementById('regNama').value.trim();
-    const kelas = document.getElementById('regKelas').value.trim();
     const kategori = document.getElementById('regKategori').value;
-    if (!nama || !kelas) return alert('Isi nama dan kelas terlebih dahulu!');
-    peserta.push({ nama, kelas, kategori });
-    localStorage.setItem('tm_peserta', JSON.stringify(peserta));
+    if (!nama) return alert('Isi nama guru terlebih dahulu!');
+    peserta.push({ nama, kategori });
+    localStorage.setItem('tm_guru_v2_peserta', JSON.stringify(peserta));
     document.getElementById('regNama').value = '';
-    document.getElementById('regKelas').value = '';
+    sinkronKategoriBagan();
     renderPeserta();
   }
   function hapusPeserta(i) {
     peserta.splice(i, 1);
-    localStorage.setItem('tm_peserta', JSON.stringify(peserta));
+    localStorage.setItem('tm_guru_v2_peserta', JSON.stringify(peserta));
+    renderPeserta();
+  }
+  function hapusSemuaPeserta() {
+    if (!peserta.length) return;
+    if (!confirm('Hapus seluruh daftar peserta guru?')) return;
+    peserta = [];
+    localStorage.setItem('tm_guru_v2_peserta', '[]');
     renderPeserta();
   }
 
-  // 2. Pengaturan Bagan
+  // Parser & Import CSV 2 Kolom (Nama Guru, Kategori)
+  function parseBarisCSV(line, delimiter) {
+    const result = [];
+    let current = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+      const nextChar = line[i + 1];
+      if (char === '"') {
+        if (inQuotes && nextChar === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === delimiter && !inQuotes) {
+        result.push(current.trim());
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  function deteksiDelimiter(sampleLine) {
+    const koma = (sampleLine.match(/,/g) || []).length;
+    const titikKoma = (sampleLine.match(/;/g) || []).length;
+    return titikKoma > koma ? ';' : ',';
+  }
+
+  function sinkronKategoriBagan() {
+    const select = document.getElementById('filterKategoriBagan');
+    if (!select) return;
+    const existing = new Set(Array.from(select.options).map(o => o.value));
+    peserta.forEach(p => {
+      if (p.kategori && !existing.has(p.kategori)) {
+        existing.add(p.kategori);
+        const opt = document.createElement('option');
+        opt.value = p.kategori;
+        opt.textContent = p.kategori;
+        select.appendChild(opt);
+      }
+    });
+  }
+
+  function importCSV() {
+    const input = document.getElementById('fileCsv');
+    const file = input && input.files && input.files[0];
+    if (!file) return alert('Pilih file .csv terlebih dahulu!');
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const teks = (e.target.result || '').replace(/^\uFEFF/, '');
+      const barisList = teks.split(/\r?\n/).map(b => b.trim()).filter(b => b.length > 0);
+      if (!barisList.length) return alert('File CSV kosong.');
+
+      const delimiter = deteksiDelimiter(barisList[0]);
+      let startIdx = 0;
+      const firstCols = parseBarisCSV(barisList[0], delimiter).map(c => c.toLowerCase());
+      if (firstCols.some(c => c.includes('nama') || c.includes('guru') || c.includes('kategori'))) {
+        startIdx = 1;
+      }
+
+      let jumlahMasuk = 0;
+      for (let i = startIdx; i < barisList.length; i++) {
+        const cols = parseBarisCSV(barisList[i], delimiter);
+        const nama = (cols[0] || '').trim();
+        const kategori = (cols[1] || 'Tunggal Putra Guru').trim() || 'Tunggal Putra Guru';
+        if (!nama) continue;
+        peserta.push({ nama, kategori });
+        jumlahMasuk++;
+      }
+
+      if (!jumlahMasuk) {
+        return alert('Tidak ada baris valid (Nama Guru, Kategori) yang ditemukan.');
+      }
+
+      localStorage.setItem('tm_guru_v2_peserta', JSON.stringify(peserta));
+      renderPeserta();
+      sinkronKategoriBagan();
+      input.value = '';
+      alert(`${jumlahMasuk} peserta guru berhasil diimpor! Silakan buka tab "2. Pengaturan Bagan".`);
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
   function buatBagan() {
     const kat = document.getElementById('filterKategoriBagan').value;
-    let list = peserta.filter(p => p.kategori === kat).map(p => `${p.nama} (${p.kelas})`);
-    if (list.length < 2) return alert('Minimal butuh 2 peserta pada kategori ini!');
+    let list = peserta.filter(p => p.kategori === kat).map(p => p.nama);
+    if (list.length < 2) return alert('Minimal butuh 2 peserta guru pada kategori ini!');
     list.sort(() => Math.random() - 0.5);
     let size = 2;
     while (size < list.length) size *= 2;
     while (list.length < size) list.push('BYE');
 
-    let rounds = [];
-    let r1 = [];
+    let rounds = [], r1 = [];
     for (let i = 0; i < list.length; i += 2) {
       let p1 = list[i], p2 = list[i+1];
       let win = p2 === 'BYE' ? p1 : (p1 === 'BYE' ? p2 : '');
@@ -296,15 +375,14 @@
     }
     rounds.push(r1);
     while (rounds[rounds.length - 1].length > 1) {
-      let prev = rounds[rounds.length - 1];
-      let next = [];
+      let prev = rounds[rounds.length - 1], next = [];
       for (let i = 0; i < prev.length; i += 2) {
         next.push({ p1: prev[i].win || 'Menunggu...', p2: prev[i+1].win || 'Menunggu...', win: '' });
       }
       rounds.push(next);
     }
     baganData = rounds;
-    localStorage.setItem('tm_bagan', JSON.stringify(baganData));
+    localStorage.setItem('tm_guru_v2_bagan', JSON.stringify(baganData));
     renderBagan();
   }
   function pilihPemenangBagan(rIdx, mIdx, nama) {
@@ -315,7 +393,7 @@
       if (mIdx % 2 === 0) baganData[rIdx + 1][nextMatch].p1 = nama;
       else baganData[rIdx + 1][nextMatch].p2 = nama;
     }
-    localStorage.setItem('tm_bagan', JSON.stringify(baganData));
+    localStorage.setItem('tm_guru_v2_bagan', JSON.stringify(baganData));
     renderBagan();
   }
   function renderBagan() {
@@ -340,13 +418,12 @@
     `).join('');
   }
 
-  // 3. Skor, Pelanggaran & Stopwatch
   let skorA = 0, skorB = 0, setA = 0, setB = 0, riwayatSet = [], pelanggaranLog = [];
   document.getElementById('namaA').addEventListener('input', syncNama);
   document.getElementById('namaB').addEventListener('input', syncNama);
   function syncNama() {
-    const a = document.getElementById('namaA').value || 'Pemain A';
-    const b = document.getElementById('namaB').value || 'Pemain B';
+    const a = document.getElementById('namaA').value || 'Guru A';
+    const b = document.getElementById('namaB').value || 'Guru B';
     document.getElementById('labelA').textContent = a;
     document.getElementById('labelB').textContent = b;
     const sel = document.getElementById('pelanggar');
@@ -356,8 +433,8 @@
   }
   function updateServis() {
     const total = skorA + skorB;
-    const a = document.getElementById('namaA').value || 'Pemain A';
-    const b = document.getElementById('namaB').value || 'Pemain B';
+    const a = document.getElementById('namaA').value || 'Guru A';
+    const b = document.getElementById('namaB').value || 'Guru B';
     let giliran = (skorA >= 10 && skorB >= 10)
       ? (total % 2 === 0 ? a : b)
       : (Math.floor(total / 2) % 2 === 0 ? a : b);
@@ -396,7 +473,6 @@
     document.getElementById('listPelanggaran').innerHTML = pelanggaranLog.map(x => `<li>${x}</li>`).join('');
   }
 
-  // Stopwatch & Time-out
   let detik = 0, intervalTimer = null, modeTimeout = false;
   function formatWaktu(s) {
     const m = String(Math.floor(s / 60)).padStart(2, '0');
@@ -426,10 +502,9 @@
     startStopwatch();
   }
 
-  // 5. Laporan
   function simpanLaporan() {
-    const a = document.getElementById('namaA').value || 'Pemain A';
-    const b = document.getElementById('namaB').value || 'Pemain B';
+    const a = document.getElementById('namaA').value || 'Guru A';
+    const b = document.getElementById('namaB').value || 'Guru B';
     const pemenang = setA > setB ? a : (setB > setA ? b : 'Belum Selesai');
     laporan.unshift({
       waktu: new Date().toLocaleString('id-ID'),
@@ -440,7 +515,7 @@
       pelanggaran: pelanggaranLog.join('; ') || '-',
       pemenang
     });
-    localStorage.setItem('tm_laporan', JSON.stringify(laporan));
+    localStorage.setItem('tm_guru_v2_laporan', JSON.stringify(laporan));
     renderLaporan();
     alert('Hasil pertandingan berhasil disimpan ke tab Laporan!');
   }
@@ -461,11 +536,11 @@
   function hapusSemuaLaporan() {
     if (!confirm('Hapus seluruh riwayat laporan?')) return;
     laporan = [];
-    localStorage.setItem('tm_laporan', '[]');
+    localStorage.setItem('tm_guru_v2_laporan', '[]');
     renderLaporan();
   }
 
-  renderPeserta(); renderBagan(); renderLaporan(); syncNama();
+  renderPeserta(); sinkronKategoriBagan(); renderBagan(); renderLaporan(); syncNama();
 </script>
 </body>
-</html>
+        </html>
