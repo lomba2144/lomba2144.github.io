@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Turnamen Tenis Meja Guru Sekolah</title>
+<title>Turnamen Tenis Meja - Tunggal (Knockout)</title>
 <style>
   :root { --primary:#0f766e; --dark:#134e4a; --bg:#f1f5f9; --card:#ffffff; --danger:#dc2626; --warn:#d97706; }
   * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
@@ -33,76 +33,72 @@
   .set-badge { display:inline-block; background:var(--dark); color:#fff; padding:4px 12px; border-radius:20px; font-weight:700; }
   .timer-box { text-align:center; background:#0f172a; color:#38bdf8; padding:16px; border-radius:10px; margin-bottom:16px; }
   .timer-display { font-size:2.6rem; font-weight:800; font-family:monospace; }
+  .bracket-info { background:#f0fdfa; border:1px solid #99f6e4; color:#115e59; padding:10px 14px; border-radius:8px; margin-bottom:12px; font-size:0.92rem; }
   .bracket-wrap { display:flex; gap:24px; overflow-x:auto; padding:10px 0; }
-  .round-col { min-width:220px; display:flex; flex-direction:column; justify-content:space-around; gap:14px; }
+  .round-col { min-width:235px; display:flex; flex-direction:column; justify-content:space-around; gap:14px; }
   .match-card { border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc; }
-  .match-player { display:flex; justify-content:space-between; align-items:center; padding:4px 0; }
+  .match-player { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; }
   .winner { font-weight:700; color:var(--primary); }
+  .bye-tag { font-size:0.78rem; background:#e2e8f0; color:#475569; padding:2px 6px; border-radius:4px; font-weight:600; }
   @media print { nav, header, .no-print { display:none !important; } section { display:none !important; } #laporan { display:block !important; box-shadow:none; } }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🏓 Turnamen Tenis Meja Guru Sekolah</h1>
-  <p>Khusus Peserta Guru & Tenaga Pendidik</p>
+  <h1>🏓 Turnamen Tenis Meja (Tunggal - Knockout)</h1>
+  <p>Kategori Tunggal • Sistem Gugur (Knockout) • Otomatis Menangani Peserta Ganjil</p>
 </header>
 
 <nav>
-  <button class="active" onclick="showTab('pendaftaran', this)">1. Pendaftaran Guru</button>
-  <button onclick="showTab('bagan', this)">2. Pengaturan Bagan</button>
+  <button class="active" onclick="showTab('pendaftaran', this)">1. Pendaftaran</button>
+  <button onclick="showTab('bagan', this)">2. Bagan Knockout</button>
   <button onclick="showTab('pertandingan', this)">3. Skor, Pelanggaran & Stopwatch</button>
   <button onclick="showTab('aturan', this)">4. Buku Aturan</button>
   <button onclick="showTab('laporan', this)">5. Laporan Pertandingan</button>
 </nav>
 
 <main>
-  <!-- 1. PENDAFTARAN GURU -->
+  <!-- 1. PENDAFTARAN -->
   <section id="pendaftaran" class="active">
-    <h2>Pendaftaran Peserta Guru</h2>
+    <h2>Pendaftaran Peserta (Kategori Tunggal)</h2>
     <div class="grid-2">
       <div>
-        <label>Nama Guru / Pasangan Ganda Guru</label>
-        <input type="text" id="regNama" placeholder="Contoh: Drs. Hendra Wijaya / Pak Hendra & Bu Rina">
-        <label>Kategori Lomba Guru</label>
-        <select id="regKategori">
-          <option value="Tunggal Putra Guru">Tunggal Putra Guru</option>
-          <option value="Tunggal Putri Guru">Tunggal Putri Guru</option>
-          <option value="Ganda Guru">Ganda Guru</option>
+        <label>Nama</label>
+        <input type="text" id="regNama" placeholder="Contoh: Budi Santoso">
+        <label>Kategori</label>
+        <select id="regKategori" disabled>
+          <option value="Tunggal" selected>Tunggal</option>
         </select>
-        <button class="btn" type="button" onclick="tambahPeserta()">+ Daftarkan Guru</button>
+        <button class="btn" type="button" onclick="tambahPeserta()">+ Daftarkan</button>
 
         <div style="margin-top:18px; padding-top:14px; border-top:1px dashed #cbd5e1;">
-          <label style="font-weight:600;">Import Peserta dari CSV (2 Kolom: Nama Guru, Kategori)</label>
+          <label style="font-weight:600;">Import Peserta dari CSV</label>
           <input type="file" id="fileCsv" accept=".csv,text/csv" style="margin-bottom:6px;">
           <small style="display:block; color:#64748b; margin-bottom:10px;">
-            Format CSV: <b>Nama Guru, Kategori</b> (contoh: <code>Drs. Hendra, Tunggal Putra Guru</code>). Baris judul/header otomatis dilewati.
+            Format CSV: satu nama per baris atau <b>Nama, Tunggal</b> (baris judul otomatis dilewati; semua peserta masuk ke kategori <b>Tunggal</b>).
           </small>
           <button class="btn" type="button" onclick="importCSV()">📥 Import CSV</button>
           <button class="btn btn-danger btn-sm" type="button" onclick="hapusSemuaPeserta()" style="margin-left:6px; padding:10px 12px;">Hapus Semua</button>
         </div>
       </div>
       <div>
-        <strong>Daftar Guru Terdaftar (<span id="totalPeserta">0</span>)</strong>
+        <strong>Daftar Peserta Tunggal (<span id="totalPeserta">0</span>)</strong>
         <table>
-          <thead><tr><th>No</th><th>Nama Guru</th><th>Kategori</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>No</th><th>Nama</th><th>Kategori</th><th>Aksi</th></tr></thead>
           <tbody id="tabelPeserta"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- 2. PENGATURAN BAGAN -->
+  <!-- 2. PENGATURAN BAGAN KNOCKOUT -->
   <section id="bagan">
-    <h2>Pengaturan Bagan Sistem Gugur (Kategori Guru)</h2>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-      <select id="filterKategoriBagan" style="max-width:240px; margin:0;">
-        <option value="Tunggal Putra Guru">Tunggal Putra Guru</option>
-        <option value="Tunggal Putri Guru">Tunggal Putri Guru</option>
-        <option value="Ganda Guru">Ganda Guru</option>
-      </select>
-      <button class="btn" type="button" onclick="buatBagan()">Acak & Buat Bagan</button>
+    <h2>Bagan Pertandingan Sistem Gugur (Knockout)</h2>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+      <button class="btn" type="button" onclick="buatBaganKnockout()">🎲 Acak & Buat Bagan Knockout</button>
     </div>
+    <div id="infoBagan" class="bracket-info" style="display:none;"></div>
     <div id="areaBagan" class="bracket-wrap"></div>
   </section>
 
@@ -123,12 +119,12 @@
 
     <div class="grid-2">
       <div>
-        <label>Peserta Guru A</label>
-        <input type="text" id="namaA" value="Guru A">
+        <label>Peserta A</label>
+        <input type="text" id="namaA" value="Peserta A">
       </div>
       <div>
-        <label>Peserta Guru B</label>
-        <input type="text" id="namaB" value="Guru B">
+        <label>Peserta B</label>
+        <input type="text" id="namaB" value="Peserta B">
       </div>
     </div>
     <div style="margin-bottom:10px;">
@@ -137,12 +133,12 @@
         <option value="2">Best of 3 (Menang 2 Set)</option>
         <option value="3">Best of 5 (Menang 3 Set)</option>
       </select>
-      <span style="margin-left:12px; font-weight:600;" id="infoServis">Giliran Servis: Guru A</span>
+      <span style="margin-left:12px; font-weight:600;" id="infoServis">Giliran Servis: Peserta A</span>
     </div>
 
     <div class="scoreboard">
       <div class="player-box">
-        <h3 id="labelA" style="margin:0;">Guru A</h3>
+        <h3 id="labelA" style="margin:0;">Peserta A</h3>
         <div style="margin-top:6px;">Set: <span class="set-badge" id="setA">0</span></div>
         <div class="big-score" id="skorA">0</div>
         <button class="btn" onclick="tambahPoin('A', 1)">+1 Poin</button>
@@ -152,7 +148,7 @@
       <div style="font-weight:800; font-size:1.3rem;">VS</div>
 
       <div class="player-box">
-        <h3 id="labelB" style="margin:0;">Guru B</h3>
+        <h3 id="labelB" style="margin:0;">Peserta B</h3>
         <div style="margin-top:6px;">Set: <span class="set-badge" id="setB">0</span></div>
         <div class="big-score" id="skorB">0</div>
         <button class="btn" onclick="tambahPoin('B', 1)">+1 Poin</button>
@@ -164,8 +160,8 @@
     <div class="grid-2">
       <div>
         <select id="pelanggar">
-          <option value="Guru A">Guru A</option>
-          <option value="Guru B">Guru B</option>
+          <option value="Peserta A">Peserta A</option>
+          <option value="Peserta B">Peserta B</option>
         </select>
         <select id="jenisPelanggaran">
           <option value="Kartu Kuning (Peringatan)">Kartu Kuning (Peringatan Perilaku)</option>
@@ -189,21 +185,22 @@
 
   <!-- 4. BUKU ATURAN -->
   <section id="aturan">
-    <h2>Buku Aturan Pertandingan Tenis Meja Guru</h2>
+    <h2>Buku Aturan Pertandingan Tenis Meja (Tunggal - Knockout)</h2>
     <ol style="line-height:1.7;">
-      <li><strong>Peserta:</strong> Pertandingan diikuti oleh dewan guru dan tenaga pendidik sekolah sesuai kategori terdaftar.</li>
-      <li><strong>Sistem Penilaian (Skor):</strong> Satu set dimenangkan oleh peserta yang pertama mencapai <strong>11 poin</strong>. Jika skor imbang <strong>10–10 (Deuce)</strong>, permainan dilanjutkan hingga salah satu unggul <strong>selisih 2 poin</strong>.</li>
-      <li><strong>Sistem Kemenangan Set:</strong> Babak penyisihan menggunakan <em>Best of 3</em> (menang 2 set), sedangkan semifinal dan final menggunakan <em>Best of 5</em> (menang 3 set).</li>
+      <li><strong>Kategori & Sistem Gugur:</strong> Pertandingan menggunakan kategori <strong>Tunggal</strong> dengan sistem gugur (<strong>Knockout</strong>). Peserta yang kalah langsung tereliminasi.</li>
+      <li><strong>Jumlah Peserta Ganjil (BYE):</strong> Jika jumlah peserta ganjil, bagan dilengkapi hingga jumlah slot pangkat dua terdekat (4, 8, 16, dst.) dengan slot <strong>BYE</strong>. Peserta yang mendapat <strong>BYE</strong> otomatis melaju ke babak berikutnya pada laga tersebut.</li>
+      <li><strong>Sistem Penilaian (Skor):</strong> Satu set dimenangkan oleh pemain yang pertama mencapai <strong>11 poin</strong>. Jika skor imbang <strong>10–10 (Deuce)</strong>, permainan dilanjutkan hingga salah satu unggul <strong>selisih 2 poin</strong>.</li>
+      <li><strong>Sistem Kemenangan Set:</strong> Babak awal menggunakan <em>Best of 3</em> (menang 2 set), sedangkan semifinal dan final menggunakan <em>Best of 5</em> (menang 3 set).</li>
       <li><strong>Aturan Servis:</strong> Bola dilambungkan vertikal minimal <strong>16 cm</strong> dari telapak tangan terbuka tanpa putaran. Servis berganti setiap <strong>2 poin</strong> (setiap <strong>1 poin</strong> saat 10–10).</li>
-      <li><strong>Time-Out & Jeda:</strong> Setiap peserta/tim berhak atas <strong>1 kali Time-Out (1 menit)</strong> per pertandingan dan jeda antar-set maksimal 1 menit.</li>
+      <li><strong>Time-Out & Jeda:</strong> Setiap pemain berhak atas <strong>1 kali Time-Out (1 menit)</strong> per pertandingan dan jeda antar-set maksimal 1 menit.</li>
       <li><strong>Pelanggaran & Kartu:</strong> Kartu kuning sebagai peringatan pertama, kartu kuning + merah ke-1 memberi <strong>1 poin</strong> untuk lawan, dan kartu kuning + merah ke-2 memberi <strong>2 poin</strong> untuk lawan.</li>
-      <li><strong>Sportivitas & Perlengkapan:</strong> Peserta hadir 10 menit sebelum jadwal, memakai pakaian olahraga/sopan yang nyaman bergerak serta sepatu yang aman untuk lantai lapangan, dan mengutamakan kebersamaan serta sportivitas.</li>
+      <li><strong>Sportivitas & Perlengkapan:</strong> Peserta hadir 10 menit sebelum jadwal, memakai pakaian olahraga/sopan yang nyaman bergerak serta sepatu yang aman untuk lantai lapangan, dan menjunjung sportivitas.</li>
     </ol>
   </section>
 
   <!-- 5. LAPORAN PERTANDINGAN -->
   <section id="laporan">
-    <h2>Laporan Hasil Pertandingan Guru</h2>
+    <h2>Laporan Hasil Pertandingan</h2>
     <div class="no-print" style="margin-bottom:12px; display:flex; gap:10px;">
       <button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
       <button class="btn btn-danger" onclick="hapusSemuaLaporan()">Hapus Semua Laporan</button>
@@ -212,7 +209,7 @@
       <thead>
         <tr>
           <th>Waktu</th>
-          <th>Pertandingan Guru</th>
+          <th>Pertandingan</th>
           <th>Skor Set</th>
           <th>Rincian Poin</th>
           <th>Durasi</th>
@@ -233,48 +230,44 @@
     btn.classList.add('active');
   }
 
-  let peserta = JSON.parse(localStorage.getItem('tm_guru_v2_peserta') || '[]');
-  let laporan = JSON.parse(localStorage.getItem('tm_guru_v2_laporan') || '[]');
-  let baganData = JSON.parse(localStorage.getItem('tm_guru_v2_bagan') || '[]');
+  let peserta = JSON.parse(localStorage.getItem('tm_tunggal_peserta') || '[]');
+  let laporan = JSON.parse(localStorage.getItem('tm_tunggal_laporan') || '[]');
+  let baganState = JSON.parse(localStorage.getItem('tm_tunggal_bagan') || '{"rounds":[],"meta":null}');
 
   function renderPeserta() {
     document.getElementById('totalPeserta').textContent = peserta.length;
     document.getElementById('tabelPeserta').innerHTML = peserta.map((p, i) => `
       <tr>
-        <td>${i+1}</td><td>${p.nama}</td><td>${p.kategori}</td>
+        <td>${i+1}</td><td>${p.nama}</td><td>Tunggal</td>
         <td><button class="btn btn-danger btn-sm" onclick="hapusPeserta(${i})">Hapus</button></td>
       </tr>
     `).join('');
   }
   function tambahPeserta() {
     const nama = document.getElementById('regNama').value.trim();
-    const kategori = document.getElementById('regKategori').value;
-    if (!nama) return alert('Isi nama guru terlebih dahulu!');
-    peserta.push({ nama, kategori });
-    localStorage.setItem('tm_guru_v2_peserta', JSON.stringify(peserta));
+    if (!nama) return alert('Isi nama peserta terlebih dahulu!');
+    peserta.push({ nama, kategori: 'Tunggal' });
+    localStorage.setItem('tm_tunggal_peserta', JSON.stringify(peserta));
     document.getElementById('regNama').value = '';
-    sinkronKategoriBagan();
     renderPeserta();
   }
   function hapusPeserta(i) {
     peserta.splice(i, 1);
-    localStorage.setItem('tm_guru_v2_peserta', JSON.stringify(peserta));
+    localStorage.setItem('tm_tunggal_peserta', JSON.stringify(peserta));
     renderPeserta();
   }
   function hapusSemuaPeserta() {
     if (!peserta.length) return;
-    if (!confirm('Hapus seluruh daftar peserta guru?')) return;
+    if (!confirm('Hapus seluruh daftar peserta Tunggal?')) return;
     peserta = [];
-    localStorage.setItem('tm_guru_v2_peserta', '[]');
+    localStorage.setItem('tm_tunggal_peserta', '[]');
     renderPeserta();
   }
 
-  // Parser & Import CSV 2 Kolom (Nama Guru, Kategori)
   function parseBarisCSV(line, delimiter) {
     const result = [];
     let current = '';
     let inQuotes = false;
-
     for (let i = 0; i < line.length; i++) {
       const char = line[i];
       const nextChar = line[i + 1];
@@ -302,21 +295,6 @@
     return titikKoma > koma ? ';' : ',';
   }
 
-  function sinkronKategoriBagan() {
-    const select = document.getElementById('filterKategoriBagan');
-    if (!select) return;
-    const existing = new Set(Array.from(select.options).map(o => o.value));
-    peserta.forEach(p => {
-      if (p.kategori && !existing.has(p.kategori)) {
-        existing.add(p.kategori);
-        const opt = document.createElement('option');
-        opt.value = p.kategori;
-        opt.textContent = p.kategori;
-        select.appendChild(opt);
-      }
-    });
-  }
-
   function importCSV() {
     const input = document.getElementById('fileCsv');
     const file = input && input.files && input.files[0];
@@ -331,7 +309,7 @@
       const delimiter = deteksiDelimiter(barisList[0]);
       let startIdx = 0;
       const firstCols = parseBarisCSV(barisList[0], delimiter).map(c => c.toLowerCase());
-      if (firstCols.some(c => c.includes('nama') || c.includes('guru') || c.includes('kategori'))) {
+      if (firstCols.some(c => c.includes('nama') || c.includes('peserta') || c.includes('guru') || c.includes('kategori'))) {
         startIdx = 1;
       }
 
@@ -339,91 +317,180 @@
       for (let i = startIdx; i < barisList.length; i++) {
         const cols = parseBarisCSV(barisList[i], delimiter);
         const nama = (cols[0] || '').trim();
-        const kategori = (cols[1] || 'Tunggal Putra Guru').trim() || 'Tunggal Putra Guru';
         if (!nama) continue;
-        peserta.push({ nama, kategori });
+        peserta.push({ nama, kategori: 'Tunggal' });
         jumlahMasuk++;
       }
 
-      if (!jumlahMasuk) {
-        return alert('Tidak ada baris valid (Nama Guru, Kategori) yang ditemukan.');
-      }
-
-      localStorage.setItem('tm_guru_v2_peserta', JSON.stringify(peserta));
+      if (!jumlahMasuk) return alert('Tidak ada nama peserta valid ditemukan di CSV.');
+      localStorage.setItem('tm_tunggal_peserta', JSON.stringify(peserta));
       renderPeserta();
-      sinkronKategoriBagan();
       input.value = '';
-      alert(`${jumlahMasuk} peserta guru berhasil diimpor! Silakan buka tab "2. Pengaturan Bagan".`);
+      alert(`${jumlahMasuk} peserta Tunggal berhasil diimpor!`);
     };
     reader.readAsText(file, 'UTF-8');
   }
 
-  function buatBagan() {
-    const kat = document.getElementById('filterKategoriBagan').value;
-    let list = peserta.filter(p => p.kategori === kat).map(p => p.nama);
-    if (list.length < 2) return alert('Minimal butuh 2 peserta guru pada kategori ini!');
-    list.sort(() => Math.random() - 0.5);
-    let size = 2;
-    while (size < list.length) size *= 2;
-    while (list.length < size) list.push('BYE');
+  // Susun slot babak pertama agar BYE tersebar merata bila jumlah peserta ganjil
+  function susunSlotDenganBye(shuffledPlayers, bracketSize) {
+    const byeCount = bracketSize - shuffledPlayers.length;
+    const slots = Array(bracketSize).fill(null);
 
-    let rounds = [], r1 = [];
-    for (let i = 0; i < list.length; i += 2) {
-      let p1 = list[i], p2 = list[i+1];
-      let win = p2 === 'BYE' ? p1 : (p1 === 'BYE' ? p2 : '');
+    // Tempatkan BYE pada pertandingan terpisah agar tidak saling bertemu
+    let byePlaced = 0;
+    for (let match = 0; match < bracketSize / 2 && byePlaced < byeCount; match++) {
+      slots[match * 2 + 1] = 'BYE';
+      byePlaced++;
+    }
+    // Jika masih ada sisa BYE, isi ke slot kosong
+    for (let i = 0; i < bracketSize && byePlaced < byeCount; i++) {
+      if (slots[i] === null) {
+        slots[i] = 'BYE';
+        byePlaced++;
+      }
+    }
+
+    let pIdx = 0;
+    for (let i = 0; i < bracketSize; i++) {
+      if (slots[i] === null && pIdx < shuffledPlayers.length) {
+        slots[i] = shuffledPlayers[pIdx++];
+      }
+    }
+    return slots;
+  }
+
+  function buatBaganKnockout() {
+    const jumlahPeserta = peserta.length;
+    if (jumlahPeserta < 2) {
+      return alert('Minimal butuh 2 peserta Tunggal untuk membuat bagan knockout!');
+    }
+
+    const players = peserta.map(p => p.nama).sort(() => Math.random() - 0.5);
+    let bracketSize = 2;
+    while (bracketSize < jumlahPeserta) bracketSize *= 2;
+    const jumlahBye = bracketSize - jumlahPeserta;
+
+    const slots = susunSlotDenganBye(players, bracketSize);
+
+    const rounds = [];
+    const r1 = [];
+    for (let i = 0; i < bracketSize; i += 2) {
+      const p1 = slots[i];
+      const p2 = slots[i + 1];
+      let win = '';
+      if (p2 === 'BYE' && p1 !== 'BYE') win = p1;
+      else if (p1 === 'BYE' && p2 !== 'BYE') win = p2;
       r1.push({ p1, p2, win });
     }
     rounds.push(r1);
+
     while (rounds[rounds.length - 1].length > 1) {
-      let prev = rounds[rounds.length - 1], next = [];
+      const prev = rounds[rounds.length - 1];
+      const next = [];
       for (let i = 0; i < prev.length; i += 2) {
-        next.push({ p1: prev[i].win || 'Menunggu...', p2: prev[i+1].win || 'Menunggu...', win: '' });
+        next.push({
+          p1: prev[i].win || 'Menunggu...',
+          p2: prev[i + 1].win || 'Menunggu...',
+          win: ''
+        });
       }
       rounds.push(next);
     }
-    baganData = rounds;
-    localStorage.setItem('tm_guru_v2_bagan', JSON.stringify(baganData));
+
+    // Propagasi otomatis pemenang BYE ke babak berikutnya
+    for (let r = 0; r < rounds.length - 1; r++) {
+      rounds[r].forEach((m, mIdx) => {
+        if (m.win) {
+          const nextMatch = Math.floor(mIdx / 2);
+          if (mIdx % 2 === 0) rounds[r + 1][nextMatch].p1 = m.win;
+          else rounds[r + 1][nextMatch].p2 = m.win;
+        }
+      });
+    }
+
+    baganState = {
+      rounds,
+      meta: {
+        jumlahPeserta,
+        bracketSize,
+        jumlahBye,
+        ganjil: jumlahPeserta % 2 !== 0
+      }
+    };
+    localStorage.setItem('tm_tunggal_bagan', JSON.stringify(baganState));
     renderBagan();
   }
+
   function pilihPemenangBagan(rIdx, mIdx, nama) {
     if (!nama || nama === 'BYE' || nama === 'Menunggu...') return;
-    baganData[rIdx][mIdx].win = nama;
-    if (baganData[rIdx + 1]) {
+    const rounds = baganState.rounds;
+    rounds[rIdx][mIdx].win = nama;
+
+    if (rounds[rIdx + 1]) {
       const nextMatch = Math.floor(mIdx / 2);
-      if (mIdx % 2 === 0) baganData[rIdx + 1][nextMatch].p1 = nama;
-      else baganData[rIdx + 1][nextMatch].p2 = nama;
+      if (mIdx % 2 === 0) rounds[rIdx + 1][nextMatch].p1 = nama;
+      else rounds[rIdx + 1][nextMatch].p2 = nama;
+      rounds[rIdx + 1][nextMatch].win = '';
     }
-    localStorage.setItem('tm_guru_v2_bagan', JSON.stringify(baganData));
+
+    localStorage.setItem('tm_tunggal_bagan', JSON.stringify(baganState));
     renderBagan();
   }
+
   function renderBagan() {
+    const info = document.getElementById('infoBagan');
     const area = document.getElementById('areaBagan');
-    if (!baganData.length) { area.innerHTML = '<p>Belum ada bagan dibuat.</p>'; return; }
-    area.innerHTML = baganData.map((round, rIdx) => `
-      <div class="round-col">
-        <strong>Babak ${rIdx + 1}</strong>
-        ${round.map((m, mIdx) => `
-          <div class="match-card">
-            <div class="match-player">
-              <span class="${m.win === m.p1 ? 'winner' : ''}">${m.p1}</span>
-              <button class="btn btn-sm" onclick="pilihPemenangBagan(${rIdx},${mIdx},'${m.p1.replace(/'/g,"\\'")}')">Menang</button>
-            </div>
-            <div class="match-player">
-              <span class="${m.win === m.p2 ? 'winner' : ''}">${m.p2}</span>
-              <button class="btn btn-sm" onclick="pilihPemenangBagan(${rIdx},${mIdx},'${m.p2.replace(/'/g,"\\'")}')">Menang</button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `).join('');
+    const { rounds, meta } = baganState;
+
+    if (!rounds || !rounds.length) {
+      info.style.display = 'none';
+      area.innerHTML = '<p>Belum ada bagan knockout dibuat.</p>';
+      return;
+    }
+
+    if (meta) {
+      info.style.display = 'block';
+      info.innerHTML = meta.ganjil
+        ? `Jumlah peserta <b>${meta.jumlahPeserta} (Ganjil)</b> → Bagan <b>${meta.bracketSize} slot</b> dengan <b>${meta.jumlahBye} slot BYE</b> (otomatis lolos ke babak berikutnya).`
+        : `Jumlah peserta <b>${meta.jumlahPeserta} (Genap)</b> → Bagan <b>${meta.bracketSize} slot</b> penuh tanpa BYE.`;
+    }
+
+    const totalRounds = rounds.length;
+    area.innerHTML = rounds.map((round, rIdx) => {
+      const namaBabak = rIdx === totalRounds - 1
+        ? 'Final'
+        : (rIdx === totalRounds - 2 && round.length === 2 ? 'Semifinal' : `Babak ${rIdx + 1}`);
+
+      return `
+        <div class="round-col">
+          <strong>${namaBabak}</strong>
+          ${round.map((m, mIdx) => {
+            const canWin1 = m.p1 && m.p1 !== 'BYE' && m.p1 !== 'Menunggu...';
+            const canWin2 = m.p2 && m.p2 !== 'BYE' && m.p2 !== 'Menunggu...';
+            return `
+              <div class="match-card">
+                <div class="match-player">
+                  <span class="${m.win === m.p1 ? 'winner' : ''}">${m.p1 === 'BYE' ? '<span class="bye-tag">BYE</span>' : m.p1}</span>
+                  ${canWin1 ? `<button class="btn btn-sm" onclick="pilihPemenangBagan(${rIdx},${mIdx},'${m.p1.replace(/'/g,"\\'")}')">Menang</button>` : ''}
+                </div>
+                <div class="match-player">
+                  <span class="${m.win === m.p2 ? 'winner' : ''}">${m.p2 === 'BYE' ? '<span class="bye-tag">BYE</span>' : m.p2}</span>
+                  ${canWin2 ? `<button class="btn btn-sm" onclick="pilihPemenangBagan(${rIdx},${mIdx},'${m.p2.replace(/'/g,"\\'")}')">Menang</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }).join('');
   }
 
   let skorA = 0, skorB = 0, setA = 0, setB = 0, riwayatSet = [], pelanggaranLog = [];
   document.getElementById('namaA').addEventListener('input', syncNama);
   document.getElementById('namaB').addEventListener('input', syncNama);
   function syncNama() {
-    const a = document.getElementById('namaA').value || 'Guru A';
-    const b = document.getElementById('namaB').value || 'Guru B';
+    const a = document.getElementById('namaA').value || 'Peserta A';
+    const b = document.getElementById('namaB').value || 'Peserta B';
     document.getElementById('labelA').textContent = a;
     document.getElementById('labelB').textContent = b;
     const sel = document.getElementById('pelanggar');
@@ -433,8 +500,8 @@
   }
   function updateServis() {
     const total = skorA + skorB;
-    const a = document.getElementById('namaA').value || 'Guru A';
-    const b = document.getElementById('namaB').value || 'Guru B';
+    const a = document.getElementById('namaA').value || 'Peserta A';
+    const b = document.getElementById('namaB').value || 'Peserta B';
     let giliran = (skorA >= 10 && skorB >= 10)
       ? (total % 2 === 0 ? a : b)
       : (Math.floor(total / 2) % 2 === 0 ? a : b);
@@ -503,8 +570,8 @@
   }
 
   function simpanLaporan() {
-    const a = document.getElementById('namaA').value || 'Guru A';
-    const b = document.getElementById('namaB').value || 'Guru B';
+    const a = document.getElementById('namaA').value || 'Peserta A';
+    const b = document.getElementById('namaB').value || 'Peserta B';
     const pemenang = setA > setB ? a : (setB > setA ? b : 'Belum Selesai');
     laporan.unshift({
       waktu: new Date().toLocaleString('id-ID'),
@@ -515,7 +582,7 @@
       pelanggaran: pelanggaranLog.join('; ') || '-',
       pemenang
     });
-    localStorage.setItem('tm_guru_v2_laporan', JSON.stringify(laporan));
+    localStorage.setItem('tm_tunggal_laporan', JSON.stringify(laporan));
     renderLaporan();
     alert('Hasil pertandingan berhasil disimpan ke tab Laporan!');
   }
@@ -536,11 +603,11 @@
   function hapusSemuaLaporan() {
     if (!confirm('Hapus seluruh riwayat laporan?')) return;
     laporan = [];
-    localStorage.setItem('tm_guru_v2_laporan', '[]');
+    localStorage.setItem('tm_tunggal_laporan', '[]');
     renderLaporan();
   }
 
-  renderPeserta(); sinkronKategoriBagan(); renderBagan(); renderLaporan(); syncNama();
+  renderPeserta(); renderBagan(); renderLaporan(); syncNama();
 </script>
 </body>
-        </html>
+          </html>
